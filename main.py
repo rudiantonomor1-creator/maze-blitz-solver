@@ -1,3 +1,7 @@
+# Solver labirin: bitset BFS dengan bilangan bulat besar Python (satu bit per sel).
+# Tiap baris diberi padding dinding di kedua sisi agar geseran horizontal tidak melingkar;
+# satu level BFS = empat geseran frontier (kiri/kanan/atas/bawah) di-AND mask sel terbuka
+# yang belum dikunjungi, jarak bertambah tiap level sampai bit exit tercapai atau frontier kosong.
 import os,sys
 T=bytes.maketrans(b".#SE",b"1011")
 def solve(data):
