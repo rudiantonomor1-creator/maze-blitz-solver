@@ -1,61 +1,50 @@
-# 64-Maze Blitz solver: bitset BFS with Python big integers.
-# Each maze becomes one big int (one bit per cell, wall padding on both
-# sides of every row so horizontal shifts never wrap). One BFS level is
-# four shifts + masks, all executed in C. Reads /input/<id>.in and writes
-# /output/<id>.out; falls back to stdin/stdout for the public sample.
-import os
-import sys
-
-TRANS = bytes.maketrans(b".#SE", b"1011")
-
-
+import os,sys
+T=bytes.maketrans(b".#SE",b"1011")
 def solve(data):
-    lines = data.split(b"\n")
-    t = int(lines[0])
-    idx = 1
-    out = []
+    tok=data.split()
+    if not tok:
+        return b""
+    t=int(tok[0]);i=1;out=[]
     for _ in range(t):
-        r, c = lines[idx].split()
-        r = int(r)
-        c = int(c)
-        idx += 1
-        rows = lines[idx:idx + r]
-        idx += r
-        w = c + 2
-        blob = b"0" + b"00".join(rows) + b"0"
-        open_mask = int(blob.translate(TRANS), 2)
-        so = blob.find(b"S")
-        eo = blob.find(b"E")
-        start = (r - 1 - so // w) * w + (c + 1 - so % w)
-        end = (r - 1 - eo // w) * w + (c + 1 - eo % w)
-        frontier = 1 << start
-        end_bit = 1 << end
-        visited = frontier
-        dist = 0
-        ans = -1
+        r=int(tok[i]);c=int(tok[i+1]);i+=2
+        w=c+2;openm=0;s=e=-1
+        for row in range(r):
+            line=tok[i];i+=1
+            openm=(openm<<w)|int(b"0"+line.translate(T)+b"0",2)
+            if s<0:
+                p=line.find(83)
+                if p>=0:s=row*w+p+1
+            if e<0:
+                p=line.find(69)
+                if p>=0:e=row*w+p+1
+        total=r*w
+        frontier=1<<(total-1-s);exitb=1<<(total-1-e)
+        rem=openm^frontier
+        d=0;ans=-1
         while frontier:
-            if frontier & end_bit:
-                ans = dist
+            frontier=((frontier<<1)|(frontier>>1)|(frontier<<w)|(frontier>>w))&rem
+            if not frontier:
                 break
-            frontier = ((frontier << 1) | (frontier >> 1)
-                        | (frontier << w) | (frontier >> w)) & open_mask & ~visited
-            visited |= frontier
-            dist += 1
+            d+=1
+            if frontier&exitb:
+                ans=d;break
+            rem^=frontier
         out.append(str(ans))
-    return "\n".join(out) + "\n"
-
-
+    return ("\n".join(out)+"\n").encode()
 def main():
-    names = os.listdir("/input") if os.path.isdir("/input") else []
+    try:
+        names=os.listdir("/input")
+    except OSError:
+        names=[]
     if names:
-        name = names[0]
-        with open("/input/" + name, "rb") as f:
-            data = f.read()
-        result = solve(data)
-        with open("/output/" + name.rsplit(".", 1)[0] + ".out", "w") as f:
-            f.write(result)
+        name=names[0]
+        with open("/input/"+name,"rb") as f:
+            data=f.read()
+        res=solve(data)
+        stem=name[:-3] if name.endswith(".in") else name.rsplit(".",1)[0]
+        os.makedirs("/output",exist_ok=True)
+        with open("/output/"+stem+".out","wb") as f:
+            f.write(res)
     else:
-        sys.stdout.write(solve(sys.stdin.buffer.read()))
-
-
+        sys.stdout.buffer.write(solve(sys.stdin.buffer.read()))
 main()
