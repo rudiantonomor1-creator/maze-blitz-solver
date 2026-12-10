@@ -7,45 +7,44 @@
 # berhenti saat frontier satu sisi menyentuh wilayah sisi lain, jawaban jumlah kedua jarak).
 import os,sys
 from collections import deque
-T1=bytes.maketrans(b".#",b"10")
-T2=bytes.maketrans(b"SE",b"11")
+T=bytes.maketrans(b".#SE",b"1011")
 def solve(data):
-    tok=data.translate(T1).split()
+    tok=data.split()
     if not tok:
         return b""
     t=int(tok[0]);i=1;out=[]
     for _ in range(t):
         r=int(tok[i]);c=int(tok[i+1]);i+=2
         w=c+2
-        joined=b"0"+b"00".join(tok[i:i+r])+b"0";i+=r
+        joined=b"#"+b"##".join(tok[i:i+r])+b"#";i+=r
         s=joined.find(83);e=joined.find(69)
-        walls=joined.count(48)-2*r
+        walls=joined.count(35)-2*r
         if walls*20>7*r*c:
-            grid=bytearray(b"0"*w+joined.translate(T2)+b"0"*w)
+            grid=bytearray(b"#"*w+joined+b"#"*w)
             s+=w;e+=w
-            dist=[-1]*len(grid);dist[s]=0;grid[s]=48
+            dist=[-1]*len(grid);dist[s]=0;grid[s]=35
             q=deque([s]);append=q.append;popleft=q.popleft
             ans=-1
             while q and ans<0:
                 p=popleft();d=dist[p]+1
                 nb=p-1
-                if grid[nb]==49:
+                if grid[nb]!=35:
                     if nb==e:ans=d;break
-                    grid[nb]=48;dist[nb]=d;append(nb)
+                    grid[nb]=35;dist[nb]=d;append(nb)
                 nb=p+1
-                if grid[nb]==49:
+                if grid[nb]!=35:
                     if nb==e:ans=d;break
-                    grid[nb]=48;dist[nb]=d;append(nb)
+                    grid[nb]=35;dist[nb]=d;append(nb)
                 nb=p-w
-                if grid[nb]==49:
+                if grid[nb]!=35:
                     if nb==e:ans=d;break
-                    grid[nb]=48;dist[nb]=d;append(nb)
+                    grid[nb]=35;dist[nb]=d;append(nb)
                 nb=p+w
-                if grid[nb]==49:
+                if grid[nb]!=35:
                     if nb==e:ans=d;break
-                    grid[nb]=48;dist[nb]=d;append(nb)
+                    grid[nb]=35;dist[nb]=d;append(nb)
         else:
-            openm=int(joined.translate(T2),2)
+            openm=int(joined.translate(T),2)
             total=r*w
             fs=1<<(total-1-s);fe=1<<(total-1-e)
             rems=openm^fs;reme=openm^fe
